@@ -70,7 +70,7 @@ Na mapovanie väčších priestorov alebo viacerých prepojených miestností bu
 - Riadenie motora pomocou časovačov a prerušení.
 - Softvérové určovanie uhlovej polohy a kalibrácia otáčania.
 - Riadenie priebehu skenovania – postupné natáčanie senzora a spúšťanie meraní.
-- Implementácia hlavného stavového automatu (spustenie, skenovanie, zastavenie, chyba).
+- Implementácia hlavného stavového automatu (spustenie, skenovanie, spracovanie a odoslanie skenu, zastavenie, chyba).
 - Integrácia modulov ostatných členov do spoločného firmvéru.
 
 ---
