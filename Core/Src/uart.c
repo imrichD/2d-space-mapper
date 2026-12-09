@@ -14,7 +14,20 @@
 /* ---------------------------------------------------------------- */
 void Uart_Init(void)
 {
-    /* TODO */
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+    RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+
+    GPIOA->MODER &= ~((3U << (2 * 2)) | (3U << (15 * 2)));
+    GPIOA->MODER |= ((2U << (2 * 2)) | (2U << (15 * 2)));
+
+    GPIOA->AFR[0] &= ~(0xFU << (2  * 4));
+    GPIOA->AFR[0] |= (7U << (2 * 4));
+    GPIOA->AFR[1] &= ~(0xFU << ((15 - 8) * 4));
+    GPIOA->AFR[1] |= (7U << ((15 - 8) * 4));
+
+    USART2->BRR = (UART_PCLK1 + UART_BAUD / 2U) / UART_BAUD;
+
+    USART2->CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 }
 
 /* ---------------------------------------------------------------- */
