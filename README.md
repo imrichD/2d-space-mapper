@@ -54,7 +54,7 @@ Na mapovanie väčších priestorov alebo viacerých prepojených miestností bu
 - Čítanie, kontrola a filtrácia nameraných vzdialeností.
 - Kalibrácia a overenie presnosti merania.
 - Návrh a realizácia mechanickej konštrukcie zariadenia.
-- Zabezpečenie napájania zariadenia.
+- Zabezpečenie napájania zariadenia, monitorovanie stavu batérie.
 
 ### Ďurmek: Komunikácia a vizualizácia
 

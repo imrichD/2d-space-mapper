@@ -24,6 +24,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stepper.h"
+#include "uart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -91,6 +92,16 @@ int main(void)
 	/* USER CODE BEGIN 2 */
 	Stepper_Init();
 	HAL_TIM_Base_Start_IT(&htim2);
+
+	Uart_Init();
+	Uart_SendLine("READY");
+	char buf[64];
+	while (1) {
+		if (Uart_ReadLine(buf, sizeof(buf))) {
+			Uart_SendLine(buf);
+		}
+	}
+
 	/* USER CODE END 2 */
 
 	/* Infinite loop */
