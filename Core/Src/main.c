@@ -34,7 +34,11 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define SCAN_STEP_DEG    2
+#define SCAN_START_DEG   180.0f
+#define SCAN_POINTS      (360 / SCAN_STEP_DEG + 1)
+#define PAUSE_MS         5000
+#define SETTLE_MS        50
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -45,7 +49,11 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+typedef enum { STATE_IDLE, STATE_GO_START, STATE_SCANNING, STATE_RETURNING } ScanState;
+static ScanState state = STATE_IDLE;
+static uint16_t  distance_mm[SCAN_POINTS];
+static uint16_t  idx = 0;
+static volatile uint8_t start_request = 1;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,6 +101,7 @@ int main(void)
 	Stepper_Init();
 	HAL_TIM_Base_Start_IT(&htim2);
 
+
 	Uart_Init();
 	Uart_SendLine("READY");
 	char buf[64];
@@ -101,6 +110,10 @@ int main(void)
 			Uart_SendLine(buf);
 		}
 	}
+
+
+	__HAL_TIM_SET_AUTORELOAD(&htim2, 99);
+	HAL_Delay(300);
 
 	/* USER CODE END 2 */
 
@@ -111,13 +124,49 @@ int main(void)
 		/* USER CODE END WHILE */
 
 		/* USER CODE BEGIN 3 */
-		Stepper_Move(STEPPER_STEPS_PER_REV);
-		while (Stepper_IsBusy()) { }
-		HAL_Delay(1000);
+		switch (state)
+		    {
+		        case STATE_IDLE:
+		            if (start_request) {
+		                start_request = 0;
+		                idx = 0;
+		                state = STATE_GO_START;
+		            }
+		            break;
 
-		Stepper_Move(-STEPPER_STEPS_PER_REV);
-		while (Stepper_IsBusy()) { }
-		HAL_Delay(1000);
+		        case STATE_GO_START:
+		            Stepper_MoveToAngle(SCAN_START_DEG);
+		            while (Stepper_IsBusy()) { }
+		            HAL_Delay(PAUSE_MS);
+		            state = STATE_SCANNING;
+		            break;
+
+		        case STATE_SCANNING:
+		        {
+		            float angle = SCAN_START_DEG - idx * SCAN_STEP_DEG;
+		            Stepper_MoveToAngle(angle);
+		            while (Stepper_IsBusy()) { }
+		            HAL_Delay(SETTLE_MS);
+
+
+		            idx++;
+
+		            if (idx >= SCAN_POINTS) {
+
+		                HAL_Delay(PAUSE_MS);
+		                state = STATE_RETURNING;
+		            }
+		            break;
+		        }
+
+		        case STATE_RETURNING:
+		            Stepper_MoveToAngle(0);
+		            while (Stepper_IsBusy()) { }
+		            HAL_Delay(PAUSE_MS);
+		            state = STATE_IDLE;
+		            break;
+		    }
+
 	}
 	/* USER CODE END 3 */
 }
