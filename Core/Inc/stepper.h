@@ -19,5 +19,6 @@ uint8_t Stepper_IsBusy(void);
 void    Stepper_Tick(void);
 void    Stepper_Release(void);
 int32_t Stepper_GetPosition(void);
+void    Stepper_MoveToAngle(float angle_deg);
 
 #endif /* INC_STEPPER_H_ */

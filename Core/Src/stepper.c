@@ -1,11 +1,5 @@
-/*
- * stepper.c
- *
- *  Created on: 29. 11. 2026
- *      Author: dell
- */
-
 #include "stepper.h"
+#include <math.h>
 
 static const uint8_t seq[8][4] = {
     {1,0,0,0},
@@ -20,7 +14,7 @@ static const uint8_t seq[8][4] = {
 
 static volatile int32_t steps_remaining = 0;
 static volatile int8_t  direction = 1;
-static volatile int32_t position = 0;
+static volatile int32_t position  = 0;
 static uint8_t phase = 0;
 
 static void write_phase(uint8_t p)
@@ -44,12 +38,13 @@ void Stepper_Init(void)
     steps_remaining = 0;
     position = 0;
     phase = 0;
-    Stepper_Release();
+    write_phase(0);
 }
 
 void Stepper_Move(int32_t steps)
 {
     if (steps == 0) return;
+
     if (steps > 0) {
         direction = 1;
     } else {
@@ -69,7 +64,6 @@ int32_t Stepper_GetPosition(void)
     return position;
 }
 
-
 void Stepper_Tick(void)
 {
     if (steps_remaining > 0) {
@@ -77,6 +71,11 @@ void Stepper_Tick(void)
         write_phase(phase);
         position += direction;
         steps_remaining--;
-
     }
+}
+
+void Stepper_MoveToAngle(float angle_deg)
+{
+    int32_t target = lroundf(angle_deg * STEPPER_STEPS_PER_REV / 360.0f);
+    Stepper_Move(target - position);
 }
